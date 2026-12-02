@@ -1,9 +1,9 @@
 # Data Catalog with DataHub
 
-[![Kafka](https://img.shields.io/badge/Confluent_Platform-8.1-141414?style=flat&logo=apachekafka&logoColor=white&labelColor=141414)](https://docs.confluent.io/platform/current/)
+[![Kafka](https://img.shields.io/badge/Confluent_Platform-8.2-141414?style=flat&logo=apachekafka&logoColor=white&labelColor=141414)](https://docs.confluent.io/platform/current/)
 [![Docker](https://img.shields.io/badge/Docker-329DEE?style=flat&logo=docker&logoColor=white&labelColor=329DEE)](https://docs.docker.com/get-docker/)
 
-This setup replicates a production Kubernetes Helm deployment using Docker Compose.
+This is a reference implementation of DataHub's production topology (GMS, frontend, and separate MCE/MAE consumers) using Docker Compose.
 
 ![DataHub Architecture](../.assets/datahub-architecture.svg)
 
@@ -21,7 +21,7 @@ This setup replicates a production Kubernetes Helm deployment using Docker Compo
 | Service | Purpose |
 |---|---|
 | **datahub-postgres** | PostgreSQL as the primary metadata storage backend |
-| **datahub-opensearch** | OpenSearch 2.x for full-text search and graph traversal (`GRAPH_SERVICE_IMPL=elasticsearch`) |
+| **datahub-opensearch** | OpenSearch 3.x for full-text search and graph traversal (`GRAPH_SERVICE_IMPL=elasticsearch`) |
 | **datahub-kafka-broker0** | Kafka broker (KRaft mode, no ZooKeeper) used as the event streaming backbone for metadata change events (MCP/MCL) |
 | **datahub-schema-registry** | Confluent Schema Registry for Avro schema management of Kafka topics |
 
@@ -29,19 +29,7 @@ This setup replicates a production Kubernetes Helm deployment using Docker Compo
 
 | Service | Purpose |
 |---|---|
-| **datahub-postgres-init** | Initializes the PostgreSQL database schema |
-| **datahub-opensearch-init** | Creates and configures OpenSearch indices and mappings |
-| **datahub-kafka-init** | Pre-creates required Kafka topics |
-| **datahub-upgrade** | Runs `-u SystemUpdate` to apply database schema migrations, OpenSearch index mappings, bootstrap configs, and BrowsePathsV2 backfills. Must run on every version change before GMS starts. On repeated runs of the same version it's effectively a no-op and exits quickly |
-
-### Monitoring (Conduktor)
-
-| Service | Purpose |
-|---|---|
-| **conduktor-console** | Web UI for managing and monitoring the Kafka cluster |
-| **conduktor-metastore** | PostgreSQL instance used internally by Conduktor |
-| **conduktor-cortex** | Monitoring backend for Conduktor (Cortex + Alertmanager + Prometheus APIs) |
-
+| **datahub-upgrade** | Runs `-u SystemUpdate` to set up and migrate everything GMS depends on: PostgreSQL schema (`DATAHUB_SQL_SETUP_ENABLED`, replaces the former `postgres-setup` and `elasticsearch-setup` containers since 1.6.0), OpenSearch indices and mappings, bootstrap configs, and BrowsePathsV2 backfills. Must run on every version change before GMS starts. On repeated runs of the same version it's effectively a no-op and exits quickly |
 
 ## Getting Started
 
@@ -52,8 +40,6 @@ docker compose up -d
 ```
 
 **2.** Access [DataHub Web UI on http://localhost:9002](http://localhost:9002)
-
-**3.** (Optional) Access [Conduktor Web UI for Kafka on http://localhost:9000](http://localhost:9000)
 
 
 ## DataHub Custom Recipe Ingestion
@@ -170,7 +156,6 @@ https://www.postman.com/iobruno/workspace/vault/collection/6983fb194d8a7c94d2b82
 
 ## TODO's:
 - [x] Single-broker Kafka Cluster (with KRaft)
-- [x] Kafka Admin UI: `Conduktor Console`
 - [x] Spin-up DataHub using Kafka-Kraft
 - [x] Build a Docker Image for ingesting custom recipes (e.g.: dbt-core)
 - [x] Create a Repository/Collection of useful GraphQL Queries for debugging
