@@ -1,6 +1,7 @@
 # Data Catalog with DataHub
 
-[![Kafka](https://img.shields.io/badge/Confluent_Platform-8.2-141414?style=flat&logo=apachekafka&logoColor=white&labelColor=141414)](https://docs.confluent.io/platform/current/)
+[![DataHub](https://img.shields.io/badge/DataHub-1.9.x-1890FF?style=flat&labelColor=141414)](https://docs.datahub.com/)
+[![Kafka](https://img.shields.io/badge/Confluent_Platform-8.2-1890FF?style=flat&logo=apachekafka&&logoColor=white&labelColor=141414)](https://docs.datahub.com/)
 [![Docker](https://img.shields.io/badge/Docker-329DEE?style=flat&logo=docker&logoColor=white&labelColor=329DEE)](https://docs.docker.com/get-docker/)
 
 This is a reference implementation of DataHub's production topology (GMS, frontend, and separate MCE/MAE consumers) using Docker Compose.
@@ -25,11 +26,11 @@ This is a reference implementation of DataHub's production topology (GMS, fronte
 | **datahub-kafka-broker0** | Kafka broker (KRaft mode, no ZooKeeper) used as the event streaming backbone for metadata change events (MCP/MCL) |
 | **datahub-schema-registry** | Confluent Schema Registry for Avro schema management of Kafka topics |
 
-### Init Containers (run once, then exit)
+### System Update Job (runs once, then exits)
 
 | Service | Purpose |
 |---|---|
-| **datahub-upgrade** | Runs `-u SystemUpdate` to set up and migrate everything GMS depends on: PostgreSQL schema (`DATAHUB_SQL_SETUP_ENABLED`, replaces the former `postgres-setup` and `elasticsearch-setup` containers since 1.6.0), OpenSearch indices and mappings, bootstrap configs, and BrowsePathsV2 backfills. Must run on every version change before GMS starts. On repeated runs of the same version it's effectively a no-op and exits quickly |
+| **datahub-upgrade** | Runs `-u SystemUpdate` to set up and migrate everything GMS depends on: PostgreSQL schema (`DATAHUB_SQL_SETUP_ENABLED`, replaces the former `postgres-setup` and `elasticsearch-setup` containers since 1.6.0), OpenSearch indices and mappings, Kafka topics, bootstrap configs, and BrowsePathsV2 backfills. Must run on every version change before GMS starts. On repeated runs of the same version it's effectively a no-op and exits quickly |
 
 ## Getting Started
 
@@ -142,15 +143,6 @@ docker run --rm \
   -e POSTGRES_USER=postgres \
   -e POSTGRES_PASSWORD=postgres \
   datahub-postgres-ingest:latest
-```
-
-
-## GraphQL Queries
-
-To get a better idea of how the entities are modeles on DataHub as `dataFlow`, `dataJob`, `dataProcessInstance`, `dataSets`, among others. You can use the following Postman Collection of GraphQL queries:
-
-```
-https://www.postman.com/iobruno/workspace/vault/collection/6983fb194d8a7c94d2b82c6b?action=share&creator=52118286
 ```
 
 
