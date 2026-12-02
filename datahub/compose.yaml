@@ -7,8 +7,8 @@ x-datahub-upgrade-image: &datahub-upgrade-image acryldata/datahub-upgrade:${DATA
 x-postgres-image: &postgres-image postgres:${POSTGRES_VERSION:-18-alpine}
 x-opensearch-image: &opensearch-image opensearchproject/opensearch:${DATAHUB_SEARCH_TAG:-3.10.1}
 
-x-cp-kafka-image: &cp-kafka-image confluentinc/cp-kafka:${CONFLUENT_PLATFORM_VERSION:-8.4.1}
-x-cp-schema-registry-image: &cp-schema-registry-image confluentinc/cp-schema-registry:${CONFLUENT_PLATFORM_VERSION:-8.4.1}
+x-cp-kafka-image: &cp-kafka-image confluentinc/cp-kafka:${CONFLUENT_PLATFORM_VERSION:-8.2.5}
+x-cp-schema-registry-image: &cp-schema-registry-image confluentinc/cp-schema-registry:${CONFLUENT_PLATFORM_VERSION:-8.2.5}
 
 
 x-kafka-common:
