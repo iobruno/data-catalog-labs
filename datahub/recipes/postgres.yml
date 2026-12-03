@@ -20,10 +20,10 @@ source:
     password: "${POSTGRES_PASSWORD}"
 
     # Enable query-based lineage extraction
-    include_query_lineage: false
+    include_query_lineage: true
 
     # Optional: Enable usage statistics
-    include_usage_statistics: false
+    include_usage_statistics: true
 
 sink:
   type: "datahub-kafka"

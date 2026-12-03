@@ -3,6 +3,7 @@
 ![Python](https://img.shields.io/badge/Python-3.13_|_3.12_|_3.11-4B8BBE.svg?style=flat&logo=python&logoColor=FFD43B&labelColor=306998)
 [![DataHub](https://img.shields.io/badge/DataHub-1.9.x-1890FF?style=flat&labelColor=141414)](https://docs.datahub.com/)
 [![Kafka](https://img.shields.io/badge/Confluent_Platform-8.2-1890FF?style=flat&logo=apachekafka&&logoColor=white&labelColor=141414)](https://docs.datahub.com/)
+[![uv](https://img.shields.io/badge/astral/uv-261230?style=flat&logo=uv&logoColor=DE5FE9&labelColor=261230)](https://docs.astral.sh/uv/getting-started/installation/)
 [![Docker](https://img.shields.io/badge/Docker-329DEE?style=flat&logo=docker&logoColor=white&labelColor=329DEE)](https://docs.docker.com/get-docker/)
 
 This is a reference implementation of DataHub's production topology (GMS, frontend, and separate MCE/MAE consumers) using Docker Compose.
@@ -43,7 +44,6 @@ docker compose up -d
 
 **2.** Access [DataHub Web UI on http://localhost:9002](http://localhost:9002)
 
-
 ## DataHub Custom Recipe Ingestion
 
 ### Stateful Ingestion with datahub-kafka Sink
@@ -61,7 +61,7 @@ So the two channels serve different purposes: Kafka for the bulk metadata flow, 
 
 ### BigQuery
 
-**4.1.** Local Run:
+**3.1.** Local Run:
 ```shell
 export DATAHUB_REST_SERVER=http://host.docker.internal:9090
 export DATAHUB_KAFKA_BOOTSTRAP_SERVERS=host.docker.internal:9092
@@ -71,7 +71,7 @@ export DATAHUB_SCHEMA_REGISTRY_URL=http://host.docker.internal:8081
 uv run datahub ingest -c recipes/bigquery.yml
 ```
 
-**4.2** Docker run:
+**3.2** Docker run:
 ```shell
 docker build -t datahub-bigquery-ingest:latest -f Dockerfile.bigquery . --no-cache
 ```
@@ -84,6 +84,41 @@ docker run --rm \
   datahub-bigquery-ingest:latest
 ```
 
+### PostgreSQL
+
+**4.1.** Local Run:
+```shell
+export DATAHUB_REST_SERVER=http://host.docker.internal:9090
+export DATAHUB_KAFKA_BOOTSTRAP_SERVERS=host.docker.internal:9092
+export DATAHUB_SCHEMA_REGISTRY_URL=http://host.docker.internal:8081
+export POSTGRES_HOST=host.docker.internal
+export POSTGRES_PORT=5432
+export POSTGRES_DB=${POSTGRES_DB}
+export POSTGRES_USER=${POSTGRES_USER}
+export POSTGRES_USER=${POSTGRES_USER}
+export POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+```
+```shell
+uv run datahub ingest -c recipes/postgres.yml
+```
+
+**4.2.** Docker run:
+```shell
+docker build -t datahub-postgres-ingest:latest -f Dockerfile.postgres . --no-cache
+```
+```shell
+docker run --rm \
+  -e DATAHUB_REST_SERVER=http://host.docker.internal:9090 \
+  -e DATAHUB_KAFKA_BOOTSTRAP_SERVERS=host.docker.internal:9093 \
+  -e DATAHUB_SCHEMA_REGISTRY_URL=http://host.docker.internal:8081 \
+  -e POSTGRES_HOST=host.docker.internal \
+  -e POSTGRES_PORT=5432 \
+  -e POSTGRES_DB=${POSTGRES_DB} \
+  -e POSTGRES_USER=${POSTGRES_USER} \
+  -e POSTGRES_PASSWORD=${POSTGRES_PASSWORD} \
+  datahub-postgres-ingest:latest
+```
+
 ### Metabase
 
 **5.1.** Local Run:
@@ -92,7 +127,7 @@ export DATAHUB_REST_SERVER=http://host.docker.internal:9090
 export DATAHUB_KAFKA_BOOTSTRAP_SERVERS=host.docker.internal:9092
 export DATAHUB_SCHEMA_REGISTRY_URL=http://host.docker.internal:8081
 export METABASE_URL=http://host.docker.internal:3000
-export METABASE_API_KEY=<metabase-api-key>
+export METABASE_API_KEY=${METABASE_API_KEY}
 ```
 ```shell
 uv run datahub ingest -c recipes/metabase.yml
@@ -112,43 +147,7 @@ docker run --rm \
   datahub-metabase-ingest:latest
 ```
 
-### PostgreSQL
-
-**6.1.** Local Run:
-```shell
-export DATAHUB_REST_SERVER=http://host.docker.internal:9090
-export DATAHUB_KAFKA_BOOTSTRAP_SERVERS=host.docker.internal:9092
-export DATAHUB_SCHEMA_REGISTRY_URL=http://host.docker.internal:8081
-export POSTGRES_HOST=host.docker.internal
-export POSTGRES_PORT=5432
-export POSTGRES_DB=reverse_etl
-export POSTGRES_USER=postgres
-export POSTGRES_PASSWORD=postgres
-```
-```shell
-uv run datahub ingest -c recipes/postgres.yml
-```
-
-**6.2.** Docker run:
-```shell
-docker build -t datahub-postgres-ingest:latest -f Dockerfile.postgres . --no-cache
-```
-```shell
-docker run --rm \
-  -e DATAHUB_REST_SERVER=http://host.docker.internal:9090 \
-  -e DATAHUB_KAFKA_BOOTSTRAP_SERVERS=host.docker.internal:9093 \
-  -e DATAHUB_SCHEMA_REGISTRY_URL=http://host.docker.internal:8081 \
-  -e POSTGRES_HOST=host.docker.internal \
-  -e POSTGRES_PORT=5432 \
-  -e POSTGRES_DB=reverse_etl \
-  -e POSTGRES_USER=postgres \
-  -e POSTGRES_PASSWORD=postgres \
-  datahub-postgres-ingest:latest
-```
-
-
 ## TODO's:
 - [x] Single-broker Kafka Cluster (with KRaft)
 - [x] Spin-up DataHub using Kafka-Kraft
 - [x] Build a Docker Image for ingesting custom recipes (e.g.: dbt-core)
-- [x] Create a Repository/Collection of useful GraphQL Queries for debugging

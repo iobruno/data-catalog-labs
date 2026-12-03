@@ -6,7 +6,7 @@ readme = "README.md"
 requires-python = ">=3.13,<3.14"
 
 dependencies = [
-    "acryl-datahub[bigquery,datahub-kafka]>=1.9.0,<1.10.0",
+    "acryl-datahub[bigquery,postgres,datahub-kafka]>=1.9.0,<1.10.0",
 ]
 
 [dependency-groups]
