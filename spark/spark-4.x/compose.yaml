@@ -1,4 +1,4 @@
-x-spark-image: &spark-image apache/spark:${SPARK_VERSION:-3.5.8-scala2.12-java17-python3-ubuntu}
+x-spark-image: &spark-image apache/spark:${SPARK_VERSION:-4.2.0-scala2.13-java17-python3-ubuntu}
 
 x-spark-common:
   &spark-common
@@ -11,7 +11,7 @@ x-spark-common:
     &spark-common-vol
     - ${GOOGLE_APPLICATION_CREDENTIALS:?GOOGLE_APPLICATION_CREDENTIALS is missing}:/secrets/gcp_credentials.json
     - ./logs/:/opt/spark/logs/
-    - ./conf/spark-3.5-standalone.conf:/opt/spark/conf/spark-standalone.conf
+    - ./conf/spark-4.2-standalone.conf:/opt/spark/conf/spark-standalone.conf
 
 services:
   spark-master:
@@ -67,8 +67,6 @@ services:
       /opt/spark/sbin/start-connect-server.sh
       --master spark://spark-master:7077
       --properties-file /opt/spark/conf/spark-standalone.conf
-      --packages org.apache.spark:spark-connect_2.12:3.5.7
-      --conf spark.jars.ivy=/tmp/.ivy2
     ports:
       - '15002:15002'
     depends_on:
