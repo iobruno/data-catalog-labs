@@ -45,7 +45,7 @@ spark-submit \
     --conf spark.eventLog.enabled=true \
     --conf spark.eventLog.dir=file://$(pwd)/logs/ \
     --packages io.acryl:acryl-spark-lineage_2.13:1.9.0.3 \
-    --jars https://storage.googleapis.com/spark-lib/bigquery/spark-3.5-bigquery-0.44.0.jar \
+    --jars https://storage.googleapis.com/spark-lib/bigquery/spark-4.2-bigquery-0.46.2.jar \
     spark_openlineage.py
 ```
 
