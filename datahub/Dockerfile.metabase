@@ -1,5 +1,5 @@
 # Builder stage
-FROM ghcr.io/astral-sh/uv:python3.11-trixie-slim AS builder
+FROM ghcr.io/astral-sh/uv:python3.13-trixie-slim AS builder
 
 WORKDIR /datahub
 
@@ -10,12 +10,12 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     UV_COMPILE_BYTECODE=1 \
     uv pip install --system --no-cache .
 
-# Builder stage
-FROM python:3.11-slim AS runner
+# Runner stage
+FROM python:3.13-slim AS runner
 
 WORKDIR /datahub/
 
-COPY --from=builder /usr/local/lib/python3.11/site-packages /usr/local/lib/python3.11/site-packages
+COPY --from=builder /usr/local/lib/python3.13/site-packages /usr/local/lib/python3.13/site-packages
 COPY --from=builder /usr/local/bin /usr/local/bin
 COPY --from=builder /datahub /datahub/
 
@@ -23,7 +23,7 @@ ENV METABASE_URL=
 ENV METABASE_API_KEY=
 
 ENV DATAHUB_REST_SERVER=
-ENV DATAHUB_KAFKA_BOOSTRAP_SERVERS=
+ENV DATAHUB_KAFKA_BOOTSTRAP_SERVERS=
 ENV DATAHUB_SCHEMA_REGISTRY_URL=
 
 ENTRYPOINT ["sh", "-c", "datahub ingest -c recipes/metabase.yml"]
