@@ -1,12 +1,12 @@
 [project]
 name = "datahub-pyspark-lineage"
 version = "2.0"
-description = "Batch processing with PySpark 3.5"
+description = "Batch processing with PySpark 3.5.8"
 readme = "README.md"
 requires-python = ">=3.11,<3.12"
 
 dependencies = [
-    "pyspark[connect]>=3.5,<3.6",
+    "pyspark[connect]==3.5.8",
     "pyarrow>=25.0,<26.0",
 ]
 
