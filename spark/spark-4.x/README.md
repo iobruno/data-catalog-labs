@@ -1,7 +1,7 @@
 # Spark → DataHub OpenLineage
 
 ![Python](https://img.shields.io/badge/Python-3.12-4B8BBE.svg?style=flat&logo=python&logoColor=FFD43B&labelColor=306998)
-[![PySpark](https://img.shields.io/badge/PySpark-4.2-262A38?style=flat-square&logo=apachespark&logoColor=E36B22&labelColor=262A38)](https://spark.apache.org/docs/3.5.7/api/python/user_guide/index.html)
+[![PySpark](https://img.shields.io/badge/PySpark-4.2.1-262A38?style=flat-square&logo=apachespark&logoColor=E36B22&labelColor=262A38)](https://spark.apache.org/docs/4.2.1/api/python/user_guide/index.html)
 [![Scala](https://img.shields.io/badge/Scala-2.13-262A38?style=flat-square&logo=scala&logoColor=E03E3C&labelColor=262A38)](https://sdkman.io/)
 [![JDK](https://img.shields.io/badge/JDK-17-35667C?style=flat&logo=openjdk&logoColor=FFFFFF&labelColor=1D213B)](https://sdkman.io/)
 [![Acryl-Spark](https://img.shields.io/badge/acryl--spark--lineage-1.9.0-262A38?style=flat-square&logo=lineageos&logoColor=73A4BC&labelColor=262A38)](https://docs.datahub.com/docs/metadata-integration/java/acryl-spark-lineage)
@@ -13,7 +13,7 @@
 
 ## Getting Started
 
-**1.** Install JDK 17 (earlier versions are deprecated) for Spark 3.5.x with [SDKMan](https://sdkman.io/):
+**1.** Install JDK 17 (Spark 4.x requires Java 17 or later) with [SDKMan](https://sdkman.io/):
 ```shell
 sdk i java 17.0.18-librca
 ```
@@ -31,13 +31,21 @@ brew install pre-commit
 pre-commit install
 ```
 
-**4.** Spin up the Spark Cluster with:
+**4.** Spin up the Spark Cluster with (`GOOGLE_APPLICATION_CREDENTIALS` is required by `compose.yaml`):
 ```shell
+export GOOGLE_APPLICATION_CREDENTIALS=/path/to/gcp_credentials.json
 docker compose up -d
 ```
 
+> [!IMPORTANT]
+> The `apache/spark` tag in `compose.yaml` must match the `pyspark==` pin in `pyproject.toml`, or
+> `spark-submit` fails with `InvalidClassException`. To upgrade: bump the tag, then the pin, then `uv sync`.
+
 
 ## Spark-submit App
+
+Prerequisites: the cluster above is up, DataHub is reachable at `http://localhost:9090`, and the
+command is run from this folder (it uses `$(pwd)/logs/`) with the virtualenv activated:
 
 ```shell
 spark-submit \
@@ -53,5 +61,5 @@ spark-submit \
 ## TODO's:
 - [x] PEP-517: Packaging and dependency management with `uv`
 - [x] Spin up a Spark Cluster in Standalone mode w/ Spark Connect
-- [x] Connect a Notebook to a Spark Cluster via Spark Connect (emit events to DataHub)
+- [ ] Connect a Notebook to a Spark Cluster via Spark Connect (emit events to DataHub)
 - [x] `spark-submit` a SparkJob to a Standalone Cluster (emit events to DataHub)
