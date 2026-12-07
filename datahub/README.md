@@ -3,10 +3,12 @@
 ![Python](https://img.shields.io/badge/Python-3.13_|_3.12_|_3.11-4B8BBE.svg?style=flat&logo=python&logoColor=FFD43B&labelColor=306998)
 [![DataHub](https://img.shields.io/badge/DataHub-1.9.x-1890FF?style=flat&labelColor=141414)](https://docs.datahub.com/)
 [![Kafka](https://img.shields.io/badge/Confluent_Platform-8.2-1890FF?style=flat&logo=apachekafka&&logoColor=white&labelColor=141414)](https://docs.datahub.com/)
-[![uv](https://img.shields.io/badge/astral/uv-261230?style=flat&logo=uv&logoColor=DE5FE9&labelColor=261230)](https://docs.astral.sh/uv/getting-started/installation/)
+[![Helm](https://img.shields.io/badge/Helm-0F1689?style=flat&logo=helm&logoColor=white&labelColor=0F1689)](https://docs.docker.com/get-docker/)
 [![Docker](https://img.shields.io/badge/Docker-329DEE?style=flat&logo=docker&logoColor=white&labelColor=329DEE)](https://docs.docker.com/get-docker/)
 
 This is a reference implementation of DataHub's production topology (GMS, frontend, and separate MCE/MAE consumers) using Docker Compose.
+
+Helm Charts: https://github.com/acryldata/datahub-helm
 
 ![DataHub Architecture](../.assets/datahub-architecture.svg)
 
@@ -94,7 +96,6 @@ export DATAHUB_SCHEMA_REGISTRY_URL=http://host.docker.internal:8081
 export POSTGRES_HOST=host.docker.internal
 export POSTGRES_PORT=5432
 export POSTGRES_DB=${POSTGRES_DB}
-export POSTGRES_USER=${POSTGRES_USER}
 export POSTGRES_USER=${POSTGRES_USER}
 export POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
 ```
