@@ -1,9 +1,16 @@
 # Data Catalog with DataHub
 
-[![Kafka](https://img.shields.io/badge/Confluent_Platform-8.1-141414?style=flat&logo=apachekafka&logoColor=white&labelColor=141414)](https://docs.confluent.io/platform/current/)
+![Python](https://img.shields.io/badge/Python-3.13_|_3.12-4B8BBE.svg?style=flat&logo=python&logoColor=FFD43B&labelColor=306998)
+[![DataHub](https://img.shields.io/badge/DataHub-1.9.x-1890FF?style=flat&labelColor=141414)](https://docs.datahub.com/)
+[![Kafka](https://img.shields.io/badge/Confluent_Platform-8.2-1890FF?style=flat&logo=apachekafka&logoColor=white&labelColor=141414)](https://docs.confluent.io/platform/current/)
+[![Helm](https://img.shields.io/badge/Helm-0F1689?style=flat&logo=helm&logoColor=white&labelColor=0F1689)](https://helm.sh/docs/topics/charts/)
 [![Docker](https://img.shields.io/badge/Docker-329DEE?style=flat&logo=docker&logoColor=white&labelColor=329DEE)](https://docs.docker.com/get-docker/)
 
-This setup replicates a production Kubernetes Helm deployment using Docker Compose.
+This is a reference implementation of DataHub's production topology (GMS, frontend, and separate MCE/MAE consumers) using Docker Compose.
+
+> **Docker Compose here is for local development only.** Cloud environments run on Kubernetes, deployed with the DataHub Helm charts.
+
+Helm Charts: https://github.com/acryldata/datahub-helm
 
 ![DataHub Architecture](../.assets/datahub-architecture.svg)
 
@@ -21,27 +28,15 @@ This setup replicates a production Kubernetes Helm deployment using Docker Compo
 | Service | Purpose |
 |---|---|
 | **datahub-postgres** | PostgreSQL as the primary metadata storage backend |
-| **datahub-opensearch** | OpenSearch 2.x for full-text search and graph traversal (`GRAPH_SERVICE_IMPL=elasticsearch`) |
+| **datahub-opensearch** | OpenSearch 3.x for full-text search and graph traversal (`GRAPH_SERVICE_IMPL=elasticsearch`) |
 | **datahub-kafka-broker0** | Kafka broker (KRaft mode, no ZooKeeper) used as the event streaming backbone for metadata change events (MCP/MCL) |
 | **datahub-schema-registry** | Confluent Schema Registry for Avro schema management of Kafka topics |
 
-### Init Containers (run once, then exit)
+### System Update Job (runs once, then exits)
 
 | Service | Purpose |
 |---|---|
-| **datahub-postgres-init** | Initializes the PostgreSQL database schema |
-| **datahub-opensearch-init** | Creates and configures OpenSearch indices and mappings |
-| **datahub-kafka-init** | Pre-creates required Kafka topics |
-| **datahub-upgrade** | Runs `-u SystemUpdate` to apply database schema migrations, OpenSearch index mappings, bootstrap configs, and BrowsePathsV2 backfills. Must run on every version change before GMS starts. On repeated runs of the same version it's effectively a no-op and exits quickly |
-
-### Monitoring (Conduktor)
-
-| Service | Purpose |
-|---|---|
-| **conduktor-console** | Web UI for managing and monitoring the Kafka cluster |
-| **conduktor-metastore** | PostgreSQL instance used internally by Conduktor |
-| **conduktor-cortex** | Monitoring backend for Conduktor (Cortex + Alertmanager + Prometheus APIs) |
-
+| **datahub-upgrade** | Runs `-u SystemUpdate` to set up and migrate everything GMS depends on: PostgreSQL schema (`DATAHUB_SQL_SETUP_ENABLED`, replaces the former `postgres-setup` and `elasticsearch-setup` containers since 1.6.0), OpenSearch indices and mappings, Kafka topics, bootstrap configs, and BrowsePathsV2 backfills. Must run on every version change before GMS starts. On repeated runs of the same version it's effectively a no-op and exits quickly |
 
 ## Getting Started
 
@@ -53,10 +48,19 @@ docker compose up -d
 
 **2.** Access [DataHub Web UI on http://localhost:9002](http://localhost:9002)
 
-**3.** (Optional) Access [Conduktor Web UI for Kafka on http://localhost:9000](http://localhost:9000)
-
-
 ## DataHub Custom Recipe Ingestion
+
+### Endpoints: Local vs Kubernetes
+
+The recipes (`recipes/*.yml`) and `Dockerfile.*` are environment-agnostic: no host is hardcoded, and every endpoint is injected through env vars. The `host.docker.internal` values in the examples below apply **only to the local Docker Compose stack** (Kafka is `:9092` from the host and `:9093` from containers). On Kubernetes, point the same variables at in-cluster service DNS names instead:
+
+| Env var                           | Local (Docker Compose)                | Kubernetes                                                    |
+|-----------------------------------|---------------------------------------|---------------------------------------------------------------|
+| `DATAHUB_REST_SERVER`             | `http://host.docker.internal:9090`    | `http://<gms-svc>.<namespace>.svc.cluster.local:8080`         |
+| `DATAHUB_KAFKA_BOOTSTRAP_SERVERS` | `host.docker.internal:9092` (host) / `:9093` (container) | `<kafka-svc>.<namespace>.svc.cluster.local:9092` |
+| `DATAHUB_SCHEMA_REGISTRY_URL`     | `http://host.docker.internal:8081`    | `http://<schema-registry-svc>.<namespace>.svc.cluster.local:8081` |
+
+The `<...>` placeholders depend on the Helm release name and namespace.
 
 ### Stateful Ingestion with datahub-kafka Sink
 
@@ -73,27 +77,61 @@ So the two channels serve different purposes: Kafka for the bulk metadata flow, 
 
 ### BigQuery
 
-**4.1.** Local Run:
+**3.1.** Local Run:
 ```shell
 export DATAHUB_REST_SERVER=http://host.docker.internal:9090
-export DATAHUB_KAFKA_BOOSTRAP_SERVERS=host.docker.internal:9092
+export DATAHUB_KAFKA_BOOTSTRAP_SERVERS=host.docker.internal:9092
 export DATAHUB_SCHEMA_REGISTRY_URL=http://host.docker.internal:8081
 ```
 ```shell
 uv run datahub ingest -c recipes/bigquery.yml
 ```
 
-**4.2** Docker run:
+**3.2** Docker run:
 ```shell
-docker build -t datahub-bigquery-ingest:latest -f Dockerfile.bigquery . --no-cache
+docker build -t datahub-bigquery-ingest:latest -f Dockerfile.bigquery .
 ```
 ```shell
 docker run --rm \
   -e DATAHUB_REST_SERVER=http://host.docker.internal:9090 \
-  -e DATAHUB_KAFKA_BOOSTRAP_SERVERS=host.docker.internal:9093 \
+  -e DATAHUB_KAFKA_BOOTSTRAP_SERVERS=host.docker.internal:9093 \
   -e DATAHUB_SCHEMA_REGISTRY_URL=http://host.docker.internal:8081 \
   -v ${GOOGLE_APPLICATION_CREDENTIALS}:/secrets/gcp_credentials.json \
   datahub-bigquery-ingest:latest
+```
+
+### PostgreSQL
+
+**4.1.** Local Run:
+```shell
+export DATAHUB_REST_SERVER=http://host.docker.internal:9090
+export DATAHUB_KAFKA_BOOTSTRAP_SERVERS=host.docker.internal:9092
+export DATAHUB_SCHEMA_REGISTRY_URL=http://host.docker.internal:8081
+export POSTGRES_HOST=host.docker.internal
+export POSTGRES_PORT=5432
+export POSTGRES_DB=${POSTGRES_DB}
+export POSTGRES_USER=${POSTGRES_USER}
+export POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+```
+```shell
+uv run datahub ingest -c recipes/postgres.yml
+```
+
+**4.2.** Docker run:
+```shell
+docker build -t datahub-postgres-ingest:latest -f Dockerfile.postgres .
+```
+```shell
+docker run --rm \
+  -e DATAHUB_REST_SERVER=http://host.docker.internal:9090 \
+  -e DATAHUB_KAFKA_BOOTSTRAP_SERVERS=host.docker.internal:9093 \
+  -e DATAHUB_SCHEMA_REGISTRY_URL=http://host.docker.internal:8081 \
+  -e POSTGRES_HOST=host.docker.internal \
+  -e POSTGRES_PORT=5432 \
+  -e POSTGRES_DB=${POSTGRES_DB} \
+  -e POSTGRES_USER=${POSTGRES_USER} \
+  -e POSTGRES_PASSWORD=${POSTGRES_PASSWORD} \
+  datahub-postgres-ingest:latest
 ```
 
 ### Metabase
@@ -101,10 +139,10 @@ docker run --rm \
 **5.1.** Local Run:
 ```shell
 export DATAHUB_REST_SERVER=http://host.docker.internal:9090
-export DATAHUB_KAFKA_BOOSTRAP_SERVERS=host.docker.internal:9092
+export DATAHUB_KAFKA_BOOTSTRAP_SERVERS=host.docker.internal:9092
 export DATAHUB_SCHEMA_REGISTRY_URL=http://host.docker.internal:8081
 export METABASE_URL=http://host.docker.internal:3000
-export METABASE_API_KEY=<metabase-api-key>
+export METABASE_API_KEY=${METABASE_API_KEY}
 ```
 ```shell
 uv run datahub ingest -c recipes/metabase.yml
@@ -112,65 +150,19 @@ uv run datahub ingest -c recipes/metabase.yml
 
 **5.2.** Docker run:
 ```shell
-docker build -t datahub-metabase-ingest:latest -f Dockerfile.metabase . --no-cache
+docker build -t datahub-metabase-ingest:latest -f Dockerfile.metabase .
 ```
 ```shell
 docker run --rm \
   -e DATAHUB_REST_SERVER=http://host.docker.internal:9090 \
-  -e DATAHUB_KAFKA_BOOSTRAP_SERVERS=host.docker.internal:9093 \
+  -e DATAHUB_KAFKA_BOOTSTRAP_SERVERS=host.docker.internal:9093 \
   -e DATAHUB_SCHEMA_REGISTRY_URL=http://host.docker.internal:8081 \
   -e METABASE_URL=http://host.docker.internal:3000 \
   -e METABASE_API_KEY=${METABASE_API_KEY} \
   datahub-metabase-ingest:latest
 ```
 
-### PostgreSQL
-
-**6.1.** Local Run:
-```shell
-export DATAHUB_REST_SERVER=http://host.docker.internal:9090
-export DATAHUB_KAFKA_BOOSTRAP_SERVERS=host.docker.internal:9092
-export DATAHUB_SCHEMA_REGISTRY_URL=http://host.docker.internal:8081
-export POSTGRES_HOST=host.docker.internal
-export POSTGRES_PORT=5432
-export POSTGRES_DB=reverse_etl
-export POSTGRES_USER=postgres
-export POSTGRES_PASSWORD=postgres
-```
-```shell
-uv run datahub ingest -c recipes/postgres.yml
-```
-
-**6.2.** Docker run:
-```shell
-docker build -t datahub-postgres-ingest:latest -f Dockerfile.postgres . --no-cache
-```
-```shell
-docker run --rm \
-  -e DATAHUB_REST_SERVER=http://host.docker.internal:9090 \
-  -e DATAHUB_KAFKA_BOOSTRAP_SERVERS=host.docker.internal:9093 \
-  -e DATAHUB_SCHEMA_REGISTRY_URL=http://host.docker.internal:8081 \
-  -e POSTGRES_HOST=host.docker.internal \
-  -e POSTGRES_PORT=5432 \
-  -e POSTGRES_DB=reverse_etl \
-  -e POSTGRES_USER=postgres \
-  -e POSTGRES_PASSWORD=postgres \
-  datahub-postgres-ingest:latest
-```
-
-
-## GraphQL Queries
-
-To get a better idea of how the entities are modeles on DataHub as `dataFlow`, `dataJob`, `dataProcessInstance`, `dataSets`, among others. You can use the following Postman Collection of GraphQL queries:
-
-```
-https://www.postman.com/iobruno/workspace/vault/collection/6983fb194d8a7c94d2b82c6b?action=share&creator=52118286
-```
-
-
 ## TODO's:
 - [x] Single-broker Kafka Cluster (with KRaft)
-- [x] Kafka Admin UI: `Conduktor Console`
 - [x] Spin-up DataHub using Kafka-Kraft
 - [x] Build a Docker Image for ingesting custom recipes (e.g.: dbt-core)
-- [x] Create a Repository/Collection of useful GraphQL Queries for debugging

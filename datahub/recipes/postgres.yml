@@ -19,17 +19,14 @@ source:
     username: "${POSTGRES_USER}"
     password: "${POSTGRES_PASSWORD}"
 
-    # Enable query-based lineage extraction
-    include_query_lineage: false
-
-    # Optional: Enable usage statistics
-    include_usage_statistics: false
+    include_query_lineage: true
+    include_usage_statistics: true
 
 sink:
   type: "datahub-kafka"
   config:
     connection:
-      bootstrap: "${DATAHUB_KAFKA_BOOSTRAP_SERVERS}"
+      bootstrap: "${DATAHUB_KAFKA_BOOTSTRAP_SERVERS}"
       schema_registry_url: "${DATAHUB_SCHEMA_REGISTRY_URL}"
 
   # Alternatively, you can use DataHub REST Server

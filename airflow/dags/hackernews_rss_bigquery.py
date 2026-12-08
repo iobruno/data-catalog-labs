@@ -60,7 +60,7 @@ with DAG(
             "DBT_BIGQUERY_TARGET_DATASET": "hackernews_rss",
             "DBT_BIGQUERY_DATASET_LOCATION": "us-central1",
             "DATAHUB_REST_SERVER": "http://host.docker.internal:9090",
-            "DATAHUB_KAFKA_BOOSTRAP_SERVERS": "host.docker.internal:9093",
+            "DATAHUB_KAFKA_BOOTSTRAP_SERVERS": "host.docker.internal:9093",
             "DATAHUB_SCHEMA_REGISTRY_URL": "http://host.docker.internal:8081",
         },
         mounts=[
@@ -85,7 +85,7 @@ with DAG(
             "AIRBYTE_SERVER_URL": airbyte_conn.host,
             "AIRBYTE_CLIENT_ID": airbyte_conn.login,
             "AIRBYTE_CLIENT_SECRET": airbyte_conn.password,
-            "DATAHUB_KAFKA_BOOSTRAP_SERVERS": "host.docker.internal:9093",
+            "DATAHUB_KAFKA_BOOTSTRAP_SERVERS": "host.docker.internal:9093",
             "DATAHUB_SCHEMA_REGISTRY_URL": "http://host.docker.internal:8081",
         },
     )
@@ -102,7 +102,7 @@ with DAG(
             "AIRBYTE_SERVER_URL": airbyte_conn.host,
             "AIRBYTE_CLIENT_ID": airbyte_conn.login,
             "AIRBYTE_CLIENT_SECRET": airbyte_conn.password,
-            "DATAHUB_KAFKA_BOOSTRAP_SERVERS": "host.docker.internal:9093",
+            "DATAHUB_KAFKA_BOOTSTRAP_SERVERS": "host.docker.internal:9093",
             "DATAHUB_SCHEMA_REGISTRY_URL": "http://host.docker.internal:8081",
         },
     )
@@ -119,7 +119,7 @@ with DAG(
             "AIRBYTE_SERVER_URL": airbyte_conn.host,
             "AIRBYTE_CLIENT_ID": airbyte_conn.login,
             "AIRBYTE_CLIENT_SECRET": airbyte_conn.password,
-            "DATAHUB_KAFKA_BOOSTRAP_SERVERS": "host.docker.internal:9093",
+            "DATAHUB_KAFKA_BOOTSTRAP_SERVERS": "host.docker.internal:9093",
             "DATAHUB_SCHEMA_REGISTRY_URL": "http://host.docker.internal:8081",
         },
     )

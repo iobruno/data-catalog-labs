@@ -46,7 +46,7 @@ sink:
   type: "datahub-kafka"
   config:
     connection:
-      bootstrap: "${DATAHUB_KAFKA_BOOSTRAP_SERVERS}"
+      bootstrap: "${DATAHUB_KAFKA_BOOTSTRAP_SERVERS}"
       schema_registry_url: "${DATAHUB_SCHEMA_REGISTRY_URL}"
 
   # Alternatively, you can use DataHub REST Server

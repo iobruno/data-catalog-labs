@@ -1,16 +1,15 @@
-x-datahub-gms-image: &datahub-gms-image acryldata/datahub-gms:${DATAHUB_VERSION:-v1.6.0}
-x-datahub-frontend-image: &datahub-frontend-image acryldata/datahub-frontend-react:${DATAHUB_VERSION:-v1.6.0}
-x-datahub-mae-consumer-image: &datahub-mae-consumer-image acryldata/datahub-mae-consumer:${DATAHUB_VERSION:-v1.6.0}
-x-datahub-mce-consumer-image: &datahub-mce-consumer-image acryldata/datahub-mce-consumer:${DATAHUB_VERSION:-v1.6.0}
-x-datahub-upgrade-image: &datahub-upgrade-image acryldata/datahub-upgrade:${DATAHUB_VERSION:-v1.6.0}
+x-datahub-gms-image: &datahub-gms-image acryldata/datahub-gms:${DATAHUB_VERSION:-v1.9.1}
+x-datahub-frontend-image: &datahub-frontend-image acryldata/datahub-frontend-react:${DATAHUB_VERSION:-v1.9.1}
+x-datahub-mae-consumer-image: &datahub-mae-consumer-image acryldata/datahub-mae-consumer:${DATAHUB_VERSION:-v1.9.1}
+x-datahub-mce-consumer-image: &datahub-mce-consumer-image acryldata/datahub-mce-consumer:${DATAHUB_VERSION:-v1.9.1}
+x-datahub-upgrade-image: &datahub-upgrade-image acryldata/datahub-upgrade:${DATAHUB_VERSION:-v1.9.1}
 
 x-postgres-image: &postgres-image postgres:${POSTGRES_VERSION:-18-alpine}
-x-opensearch-image: &opensearch-image opensearchproject/opensearch:${DATAHUB_SEARCH_TAG:-2.19.6}
-x-cp-kafka-image: &cp-kafka-image confluentinc/cp-kafka:${CONFLUENT_PLATFORM_VERSION:-8.2.2}
-x-cp-schema-registry-image: &cp-schema-registry-image confluentinc/cp-schema-registry:${CONFLUENT_PLATFORM_VERSION:-8.2.2}
+x-opensearch-image: &opensearch-image opensearchproject/opensearch:${DATAHUB_SEARCH_TAG:-3.10.1}
 
-x-conduktor-console: &conduktor-console-image conduktor/conduktor-console:${CONDUKTOR_PLATFORM_VERSION:-1.46.1}
-x-conduktor-cortex: &conduktor-cortex-image conduktor/conduktor-console-cortex:${CONDUKTOR_PLATFORM_VERSION:-1.46.1}
+x-cp-kafka-image: &cp-kafka-image confluentinc/cp-kafka:${CONFLUENT_PLATFORM_VERSION:-8.2.5}
+x-cp-schema-registry-image: &cp-schema-registry-image confluentinc/cp-schema-registry:${CONFLUENT_PLATFORM_VERSION:-8.2.5}
+
 
 x-kafka-common:
   &kafka-common
@@ -75,10 +74,6 @@ services:
       - ${DATAHUB_MAPPED_ELASTIC_PORT:-9200}:9200
     volumes:
       - vol-datahub-osdata:/usr/share/opensearch/data
-    deploy:
-      resources:
-        limits:
-          memory: 1G
     healthcheck:
       interval: 5s
       retries: 5
@@ -127,7 +122,7 @@ services:
 
   # DataHub Core Docs
   # https://docs.datahub.com/docs/deploy/environment-vars
-  # Ref.: https://github.com/datahub-project/datahub/blob/releases/v1.6.0/docker/datahub-gms/env/docker-without-neo4j.env
+  # Ref.: https://github.com/datahub-project/datahub/blob/releases/v1.9.0/docker/datahub-gms/env/docker-without-neo4j.env
   datahub-gms:
     image: *datahub-gms-image
     container_name: datahub-gms
@@ -157,6 +152,9 @@ services:
       METADATA_SERVICE_AUTH_ENABLED: ${METADATA_SERVICE_AUTH_ENABLED:-false}
       DATAHUB_TOKEN_SERVICE_SIGNING_KEY: ${DATAHUB_TOKEN_SERVICE_SIGNING_KEY:-WnEdIeTG/VVCLQqGwC/BAkqyY0k+H8NEAtWGejrBI94=}
       DATAHUB_TOKEN_SERVICE_SALT: ${DATAHUB_TOKEN_SERVICE_SALT:-ohDVbJBvHHVJh9S/UA7vkJ5SOkC3U0ER3bAQqOIaPus=}
+      # System client auth
+      DATAHUB_SYSTEM_CLIENT_ID: '__datahub_system'
+      DATAHUB_SYSTEM_CLIENT_SECRET: ${DATAHUB_SYSTEM_CLIENT_SECRET:-JohnSnowKnowsNothing}
       # Consumers (disable when running mae- and mce- as standalone consumers)
       MCP_CONSUMER_ENABLED: false
       MCL_CONSUMER_ENABLED: false
@@ -183,7 +181,7 @@ services:
       test: curl -sS --fail http://datahub-gms:${DATAHUB_GMS_PORT:-8080}/health
       timeout: 10s
 
-  # Ref.: https://github.com/datahub-project/datahub/blob/releases/v1.6.0/docker/datahub-frontend/env/docker.env
+  # Ref.: https://github.com/datahub-project/datahub/blob/releases/v1.9.0/docker/datahub-frontend/env/docker.env
   datahub-frontend:
     image: *datahub-frontend-image
     container_name: datahub-frontend
@@ -193,7 +191,9 @@ services:
       DATAHUB_GMS_HOST: 'datahub-gms'
       DATAHUB_GMS_PORT: 8080
       DATAHUB_SECRET: '7Xa4#E6ss84ocB3?k9&CPN#Gk?zS&3aeDydx93pa'
-      DATAHUB_APP_VERSION: ${DATAHUB_VERSION:-v1.6.0}
+      DATAHUB_SYSTEM_CLIENT_ID: '__datahub_system'
+      DATAHUB_SYSTEM_CLIENT_SECRET: ${DATAHUB_SYSTEM_CLIENT_SECRET:-JohnSnowKnowsNothing}
+      DATAHUB_APP_VERSION: ${DATAHUB_VERSION:-v1.9.1}
       DATAHUB_PLAY_MEM_BUFFER_SIZE: '10MB'
       JAVA_OPTS: '-Xms512m -Xmx2g -Dhttp.port=9002 -Dconfig.file=datahub-frontend/conf/application.conf -Djava.security.auth.login.config=datahub-frontend/conf/jaas.conf -Dlogback.configurationFile=datahub-frontend/conf/logback.xml -Dlogback.debug=false -Dpidfile.path=/dev/null'
       # Elastic/OpenSearch client config (Analytics)
@@ -212,7 +212,7 @@ services:
       datahub-gms:
         condition: service_healthy
 
-  # Ref.: https://github.com/datahub-project/datahub/blob/releases/v1.6.0/docker/datahub-mce-consumer/env/docker-without-neo4j.env
+  # Ref.: https://github.com/datahub-project/datahub/blob/releases/v1.9.0/docker/datahub-mce-consumer/env/docker-without-neo4j.env
   # Writes to DataHub GMS
   datahub-mce-consumer:
     image: *datahub-mce-consumer-image
@@ -248,7 +248,7 @@ services:
       DATAHUB_SERVER_TYPE: ${DATAHUB_SERVER_TYPE:-prod}
       DATAHUB_TELEMETRY_ENABLED: ${DATAHUB_TELEMETRY_ENABLED:-true}
       DATAHUB_SYSTEM_CLIENT_ID: '__datahub_system'
-      DATAHUB_SYSTEM_CLIENT_SECRET: 'JohnSnowKnowsNothing'
+      DATAHUB_SYSTEM_CLIENT_SECRET: ${DATAHUB_SYSTEM_CLIENT_SECRET:-JohnSnowKnowsNothing}
       ENTITY_SERVICE_ENABLE_RETENTION: true
       ENTITY_REGISTRY_CONFIG_PATH: '/datahub/datahub-mce-consumer/resources/entity-registry.yml'
       JAVA_OPTS: '-Xms1g -Xmx1g'
@@ -256,7 +256,7 @@ services:
       datahub-gms:
         condition: service_healthy
 
-  # Ref.: https://github.com/datahub-project/datahub/blob/releases/v1.6.0/docker/datahub-mae-consumer/env/docker-without-neo4j.env
+  # Ref.: https://github.com/datahub-project/datahub/blob/releases/v1.9.0/docker/datahub-mae-consumer/env/docker-without-neo4j.env
   # Writes to Elasticsearch/Opensearch & Neo4j
   datahub-mae-consumer:
     image: *datahub-mae-consumer-image
@@ -284,12 +284,15 @@ services:
       KAFKA_SCHEMAREGISTRY_URL: 'http://datahub-schema-registry:8081'
       KAFKA_CONSUMER_STOP_ON_DESERIALIZATION_ERROR: ${KAFKA_CONSUMER_STOP_ON_DESERIALIZATION_ERROR:-true}
       KAFKA_CONSUMER_HEALTH_CHECK_ENABLED: ${KAFKA_CONSUMER_HEALTH_CHECK_ENABLED:-true}
+      # App config
+      DATAHUB_SYSTEM_CLIENT_ID: '__datahub_system'
+      DATAHUB_SYSTEM_CLIENT_SECRET: ${DATAHUB_SYSTEM_CLIENT_SECRET:-JohnSnowKnowsNothing}
       ENTITY_REGISTRY_CONFIG_PATH: '/datahub/datahub-mae-consumer/resources/entity-registry.yml'
     depends_on:
       datahub-gms:
         condition: service_healthy
 
-  # Ref.: https://github.com/datahub-project/datahub/blob/releases/v1.6.0/docker/datahub-upgrade/env/docker-without-neo4j.env
+  # Ref.: https://github.com/datahub-project/datahub/blob/releases/v1.9.0/docker/datahub-upgrade/env/docker-without-neo4j.env
   datahub-upgrade:
     image: *datahub-upgrade-image
     container_name: datahub-upgrade
@@ -321,11 +324,14 @@ services:
       DATAHUB_GMS_PORT: 8080
       DATAHUB_TOKEN_SERVICE_SIGNING_KEY: ${DATAHUB_TOKEN_SERVICE_SIGNING_KEY:-WnEdIeTG/VVCLQqGwC/BAkqyY0k+H8NEAtWGejrBI94=}
       DATAHUB_TOKEN_SERVICE_SALT: ${DATAHUB_TOKEN_SERVICE_SALT:-ohDVbJBvHHVJh9S/UA7vkJ5SOkC3U0ER3bAQqOIaPus=}
+      # System client auth (required since 1.9)
+      DATAHUB_SYSTEM_CLIENT_ID: '__datahub_system'
+      DATAHUB_SYSTEM_CLIENT_SECRET: ${DATAHUB_SYSTEM_CLIENT_SECRET:-JohnSnowKnowsNothing}
       # SystemUpdate
       ENTITY_REGISTRY_CONFIG_PATH: '/datahub/datahub-gms/resources/entity-registry.yml'
       BACKFILL_BROWSE_PATHS_V2: 'true'
       REPROCESS_DEFAULT_BROWSE_PATHS_V2: ${REPROCESS_DEFAULT_BROWSE_PATHS_V2:-false}
-      # New in 1.6.0 (replaces elasticsearch-setup and mysql/postgres-setup)
+      # New since 1.6.0 (replaces elasticsearch-setup and mysql/postgres-setup)
       DATAHUB_SQL_SETUP_ENABLED: 'true'
     depends_on:
       datahub-postgres:
@@ -333,63 +339,6 @@ services:
       datahub-opensearch:
         condition: service_healthy
 
-  # Conduktor Platform Docs:
-  # https://docs.conduktor.io/platform/configuration/env-variables
-  conduktor-console:
-    image: *conduktor-console-image
-    container_name: conduktor-console
-    hostname: conduktor-console
-    environment:
-      CDK_CLUSTERS_0_ID: 'kafka-kraft-in-docker'
-      CDK_CLUSTERS_0_NAME: 'single-broker-kraft-kafka'
-      CDK_CLUSTERS_0_BOOTSTRAPSERVERS: 'datahub-kafka-broker0:29092'
-      CDK_CLUSTERS_0_SCHEMAREGISTRY_URL: 'http://datahub-schema-registry:8081'
-      CDK_DATABASE_URL: "postgresql://conduktor:conduktor@conduktor-metastore:5432/conduktor"
-      CDK_MONITORING_CORTEX-URL: http://conduktor-cortex:9009/
-      CDK_MONITORING_ALERT-MANAGER-URL: http://conduktor-cortex:9010/
-      CDK_MONITORING_CALLBACK-URL: http://conduktor-console:8080/monitoring/api/
-      CDK_MONITORING_NOTIFICATIONS-CALLBACK-URL: http://localhost:8080
-      CDK_LISTENING_PORT: 8080
-    ports:
-      - '9000:8080'
-    volumes:
-      - vol-conduktor-data:/var/conduktor
-    depends_on:
-      <<: *depends-on-kafka-cluster
-      conduktor-metastore:
-        condition: service_healthy
-    restart: on-failure:5
-
-  conduktor-metastore:
-    image: *postgres-image
-    container_name: conduktor-metastore
-    hostname: conduktor-metastore
-    environment:
-      POSTGRES_USER: 'conduktor'
-      POSTGRES_PASSWORD: 'conduktor'
-      POSTGRES_DB: 'conduktor'
-      POSTGRES_HOST_AUTH_METHOD: "scram-sha-256"
-    ports:
-      - '5432'
-    volumes:
-      - vol-conduktor-metastore:/var/lib/postgresql
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U conduktor"]
-      interval: 5s
-      timeout: 10s
-      retries: 5
-    restart: on-failure:5
-
-  conduktor-cortex:
-    image: *conduktor-cortex-image
-    container_name: conduktor-cortex
-    environment:
-      CDK_CONSOLE-URL: "http://conduktor-console:8080"
-    ports:
-      - "9009:9009" # cortex api
-      - "9010:9010" # alertmanager api
-      - "9091:9090" # prometheus api
-    restart: on-failure:5
 
 volumes:
   vol-datahub-kafka-broker0:
@@ -398,7 +347,3 @@ volumes:
     name: vol-datahub-pgdata
   vol-datahub-osdata:
     name: vol-datahub-osdata
-  vol-conduktor-data:
-    name: vol-conduktor-data
-  vol-conduktor-metastore:
-    name: vol-conduktor-metastore

@@ -3,15 +3,15 @@ name = "datahub-ingest"
 version = "1.0"
 description = "DataHub custom recipe ingest pipeline"
 readme = "README.md"
-requires-python = ">=3.11,<3.12"
+requires-python = ">=3.12,<3.14"
 
 dependencies = [
-    "acryl-datahub[bigquery,datahub-kafka]>=1.6.0,<1.6.1",
+    "acryl-datahub[bigquery,postgres,datahub-kafka]>=1.9.0,<1.10.0",
 ]
 
 [dependency-groups]
 dev = [
-    "ruff>=0.15",
+    "ruff>=0.17.6",
 ]
 
 [tool.ruff]

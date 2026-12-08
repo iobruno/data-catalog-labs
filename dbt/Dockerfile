@@ -34,7 +34,7 @@ ENV DBT_BIGQUERY_DATASET_LOCATION=
 ENV GOOGLE_APPLICATION_CREDENTIALS=/secrets/gcp_credentials.json
 
 ENV DATAHUB_REST_SERVER=
-ENV DATAHUB_KAFKA_BOOSTRAP_SERVER=
+ENV DATAHUB_KAFKA_BOOTSTRAP_SERVERS=
 ENV DATAHUB_SCHEMA_REGISTRY_URL=
 
 ENTRYPOINT ["sh", "-c", "dbt deps && dbt build --target prod && cp target/run_results.json target/run_results_backup.json && dbt docs generate --target prod && cp target/run_results_backup.json target/run_results.json && datahub ingest -c /dbt/dbt_datahub.yml"]

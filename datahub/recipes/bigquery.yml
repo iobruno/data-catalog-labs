@@ -23,16 +23,18 @@ source:
     include_tables: true
     include_views: true
     include_table_lineage: true
-    incremental_lineage: true     # Incremental to dbt lineage
+    incremental_lineage: true       # Incremental to dbt lineage (does not overwrite existing lineage)
+    include_usage_statistics: true  # Needs bigquery.jobs.listAll on the project
 
     profiling:
-      enabled: false  # disabled by default as it can be resource intensive
+      enabled: true
+      profile_table_size_limit: 100   # GB, tables above this are skipped
 
 sink:
   type: "datahub-kafka"
   config:
     connection:
-      bootstrap: "${DATAHUB_KAFKA_BOOSTRAP_SERVERS}"
+      bootstrap: "${DATAHUB_KAFKA_BOOTSTRAP_SERVERS}"
       schema_registry_url: "${DATAHUB_SCHEMA_REGISTRY_URL}"
 
   # Alternatively, you can use DataHub REST Server

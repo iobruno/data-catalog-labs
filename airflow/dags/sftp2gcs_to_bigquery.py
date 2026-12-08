@@ -55,7 +55,7 @@ with DAG(
             "AIRBYTE_SERVER_URL": airbyte_conn.host,
             "AIRBYTE_CLIENT_ID": airbyte_conn.login,
             "AIRBYTE_CLIENT_SECRET": airbyte_conn.password,
-            "DATAHUB_KAFKA_BOOSTRAP_SERVERS": "host.docker.internal:9093",
+            "DATAHUB_KAFKA_BOOTSTRAP_SERVERS": "host.docker.internal:9093",
             "DATAHUB_SCHEMA_REGISTRY_URL": "http://host.docker.internal:8081",
         },
     )
