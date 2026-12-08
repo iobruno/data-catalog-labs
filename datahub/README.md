@@ -1,9 +1,9 @@
 # Data Catalog with DataHub
 
-![Python](https://img.shields.io/badge/Python-3.13_|_3.12_|_3.11-4B8BBE.svg?style=flat&logo=python&logoColor=FFD43B&labelColor=306998)
+![Python](https://img.shields.io/badge/Python-3.13_|_3.12-4B8BBE.svg?style=flat&logo=python&logoColor=FFD43B&labelColor=306998)
 [![DataHub](https://img.shields.io/badge/DataHub-1.9.x-1890FF?style=flat&labelColor=141414)](https://docs.datahub.com/)
-[![Kafka](https://img.shields.io/badge/Confluent_Platform-8.2-1890FF?style=flat&logo=apachekafka&&logoColor=white&labelColor=141414)](https://docs.datahub.com/)
-[![Helm](https://img.shields.io/badge/Helm-0F1689?style=flat&logo=helm&logoColor=white&labelColor=0F1689)](https://docs.docker.com/get-docker/)
+[![Kafka](https://img.shields.io/badge/Confluent_Platform-8.2-1890FF?style=flat&logo=apachekafka&logoColor=white&labelColor=141414)](https://docs.confluent.io/platform/current/)
+[![Helm](https://img.shields.io/badge/Helm-0F1689?style=flat&logo=helm&logoColor=white&labelColor=0F1689)](https://helm.sh/docs/topics/charts/)
 [![Docker](https://img.shields.io/badge/Docker-329DEE?style=flat&logo=docker&logoColor=white&labelColor=329DEE)](https://docs.docker.com/get-docker/)
 
 This is a reference implementation of DataHub's production topology (GMS, frontend, and separate MCE/MAE consumers) using Docker Compose.
