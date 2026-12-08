@@ -1,3 +1,5 @@
+from os import getenv
+
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import col, count, lit, min, max, row_number
 from pyspark.sql.window import Window
@@ -8,7 +10,7 @@ if __name__ == "__main__":
         SparkSession.builder
         .appName("spark-4.0-acryl-datahub")
         .config("spark.extraListeners", "datahub.spark.DatahubSparkListener")
-        .config("spark.datahub.rest.server", "http://localhost:9090")
+        .config("spark.datahub.rest.server", getenv("DATAHUB_GMS_URL", "http://localhost:9090"))
         .config("spark.datahub.metadata.dataset.materialize", "true")
         .config("spark.datahub.capture_spark_plan", "true")
         .config("spark.datahub.stage_metadata_coalescing", "true")

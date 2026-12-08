@@ -64,7 +64,7 @@ docker compose up -d
 
 ## Spark-submit App
 
-Prerequisites: the cluster above is up, DataHub is reachable at `http://localhost:9090`, and the
+Prerequisites: the cluster above is up, DataHub is reachable at `http://localhost:9090` (override with `DATAHUB_GMS_URL`), and the
 command is run from this folder (it uses `$(pwd)/logs/`) with the virtualenv activated:
 
 ```shell
