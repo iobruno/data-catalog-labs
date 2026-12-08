@@ -44,7 +44,7 @@ abctl local credentials
 
 2.1A. If you're using the `datahub-kafka` on [dbt_datahub.yml](./dbt_datahub.yml), run:
 ```shell
-export DATAHUB_KAFKA_BOOSTRAP_SERVERS=host.docker.internal:9093
+export DATAHUB_KAFKA_BOOTSTRAP_SERVERS=host.docker.internal:9093
 export DATAHUB_SCHEMA_REGISTRY_URL=http://host.docker.internal:8081
 ```
 
@@ -81,7 +81,7 @@ docker run --rm \
     -e AIRBYTE_CLIENT_ID=<airbyte-client-id> \
     -e AIRBYTE_CLIENT_SECRET=<airbyte-client-secret> \
     -e AIRBYTE_SERVER_URL=http://host.docker.internal:8000/api/public/v1/ \
-    -e DATAHUB_KAFKA_BOOSTRAP_SERVERS=host.docker.internal:9093 \
+    -e DATAHUB_KAFKA_BOOTSTRAP_SERVERS=host.docker.internal:9093 \
     -e DATAHUB_SCHEMA_REGISTRY_URL=http://host.docker.internal:8081 \
     --name datahub-ingest-airbyte \
     datahub-airbyte-ingest:latest

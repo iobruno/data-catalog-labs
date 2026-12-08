@@ -67,7 +67,7 @@ dbt build --target [prod|dev] --select models/staging+
 
 5.1A. If you're using the `datahub-kafka` on [dbt_datahub.yml](./dbt_datahub.yml), run:
 ```shell
-export DATAHUB_KAFKA_BOOSTRAP_SERVERS=host.docker.internal:9093
+export DATAHUB_KAFKA_BOOTSTRAP_SERVERS=host.docker.internal:9093
 export DATAHUB_SCHEMA_REGISTRY_URL=http://host.docker.internal:8081
 ```
 
@@ -118,7 +118,7 @@ docker build -t datahub-dbt-bigquery-ingest:latest . --no-cache
 ```shell
 docker run --rm \
   -e DATAHUB_REST_SERVER=http://host.docker.internal:9090 \
-  -e DATAHUB_KAFKA_BOOSTRAP_SERVERS=host.docker.internal:9093 \
+  -e DATAHUB_KAFKA_BOOTSTRAP_SERVERS=host.docker.internal:9093 \
   -e DATAHUB_SCHEMA_REGISTRY_URL=http://host.docker.internal:8081 \
   -e DBT_BIGQUERY_PROJECT=iobruno-gcp-labs \
   -e DBT_BIGQUERY_SOURCE_DATASET=hackernews_rss_raw \
