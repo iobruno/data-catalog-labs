@@ -23,10 +23,12 @@ source:
     include_tables: true
     include_views: true
     include_table_lineage: true
-    incremental_lineage: true     # Incremental to dbt lineage
+    incremental_lineage: true       # Incremental to dbt lineage (does not overwrite existing lineage)
+    include_usage_statistics: true  # Needs bigquery.jobs.listAll on the project
 
     profiling:
-      enabled: true               # disabled by default as it can be resource intensive
+      enabled: true
+      profile_table_size_limit: 100   # GB, tables above this are skipped
 
 sink:
   type: "datahub-kafka"

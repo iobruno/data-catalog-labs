@@ -19,10 +19,7 @@ source:
     username: "${POSTGRES_USER}"
     password: "${POSTGRES_PASSWORD}"
 
-    # Enable query-based lineage extraction
     include_query_lineage: true
-
-    # Optional: Enable usage statistics
     include_usage_statistics: true
 
 sink:
