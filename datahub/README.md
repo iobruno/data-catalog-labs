@@ -75,7 +75,7 @@ uv run datahub ingest -c recipes/bigquery.yml
 
 **3.2** Docker run:
 ```shell
-docker build -t datahub-bigquery-ingest:latest -f Dockerfile.bigquery . --no-cache
+docker build -t datahub-bigquery-ingest:latest -f Dockerfile.bigquery .
 ```
 ```shell
 docker run --rm \
@@ -105,7 +105,7 @@ uv run datahub ingest -c recipes/postgres.yml
 
 **4.2.** Docker run:
 ```shell
-docker build -t datahub-postgres-ingest:latest -f Dockerfile.postgres . --no-cache
+docker build -t datahub-postgres-ingest:latest -f Dockerfile.postgres .
 ```
 ```shell
 docker run --rm \
@@ -136,7 +136,7 @@ uv run datahub ingest -c recipes/metabase.yml
 
 **5.2.** Docker run:
 ```shell
-docker build -t datahub-metabase-ingest:latest -f Dockerfile.metabase . --no-cache
+docker build -t datahub-metabase-ingest:latest -f Dockerfile.metabase .
 ```
 ```shell
 docker run --rm \
