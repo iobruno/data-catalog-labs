@@ -11,6 +11,22 @@
 ![License](https://img.shields.io/badge/license-CC--BY--SA--4.0-31393F?style=flat&logo=creativecommons&logoColor=black&labelColor=white)
 
 
+## Databricks Runtime compatibility
+
+This setup (Spark 3.5.8, Scala 2.12, Java 17) is closest to **Databricks Runtime 16.4 LTS** (Scala 2.12 variant).
+
+| Databricks Runtime | Spark | Scala | Java | Python | End of support |
+|---|---|---|---|---|---|
+| 19 | 4.3.0 (GA on 4.2.0) | 2.13 | 21 | 3.12 | TBD |
+| 18 LTS | 4.1.0 | 2.13 | 21 (17 fallback) | 3.12 | Jun 10, 2029 |
+| 17.3 LTS | 4.0.0 | 2.13 | 17 | 3.12 | Oct 22, 2028 |
+| 16.4 LTS | 3.5.2 | 2.12 / 2.13 | 17 | 3.12 | May 9, 2028 |
+| 15.4 LTS | 3.5.0 | 2.12 | 8 | 3.11 | Aug 19, 2027 |
+| 14.3 LTS | 3.5.0 | 2.12 | 8 | 3.10 | Feb 1, 2027 |
+
+Source: [Databricks Runtime release notes](https://docs.databricks.com/aws/en/release-notes/runtime/) (as of Dec 2026).
+
+
 ## Getting Started
 
 **1.** Install JDK 17 (earlier versions are deprecated) for Spark 3.5.x with [SDKMan](https://sdkman.io/):
