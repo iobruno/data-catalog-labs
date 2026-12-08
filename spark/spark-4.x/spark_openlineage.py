@@ -15,14 +15,13 @@ if __name__ == "__main__":
         .getOrCreate()
     )
 
-    GCP_PROJECT = "iobruno-gcp-labs"
     STG_DATASET = "stg_hackernews_rss"
 
     # Read staging tables
     df_hot = (
         spark.read
         .format("bigquery")
-        .option("table", f"{GCP_PROJECT}.{STG_DATASET}.stg_hot_articles")
+        .option("table", f"{STG_DATASET}.stg_hot_articles")
         .option("viewsEnabled", "true")
         .option("materializationDataset", STG_DATASET)
         .load()
@@ -32,7 +31,7 @@ if __name__ == "__main__":
     df_newest = (
         spark.read
         .format("bigquery")
-        .option("table", f"{GCP_PROJECT}.{STG_DATASET}.stg_newest_articles")
+        .option("table", f"{STG_DATASET}.stg_newest_articles")
         .option("viewsEnabled", "true")
         .option("materializationDataset", STG_DATASET)
         .load()
@@ -47,7 +46,7 @@ if __name__ == "__main__":
 
     # Write to BigQuery
     TARGET_DATASET = "hackernews_rss"
-    TARGET_TABLE = f"{GCP_PROJECT}.{TARGET_DATASET}.articles_spark"
+    TARGET_TABLE = f"{TARGET_DATASET}.articles_spark"
 
     (
         df_articles.write
@@ -68,7 +67,7 @@ if __name__ == "__main__":
         .drop("row_num")
     )
 
-    DEDUPED_TABLE = f"{GCP_PROJECT}.{TARGET_DATASET}.articles_deduped_spark"
+    DEDUPED_TABLE = f"{TARGET_DATASET}.articles_deduped_spark"
     (
         df_deduped.write
         .format("bigquery")
@@ -90,7 +89,7 @@ if __name__ == "__main__":
         )
     )
 
-    TOP_POSTERS_TABLE = f"{GCP_PROJECT}.{TARGET_DATASET}.top_posters_spark"
+    TOP_POSTERS_TABLE = f"{TARGET_DATASET}.top_posters_spark"
     (
         df_top_posters.write
         .format("bigquery")
@@ -115,7 +114,7 @@ if __name__ == "__main__":
         )
     )
 
-    CROSS_POSTED_TABLE = f"{GCP_PROJECT}.{TARGET_DATASET}.cross_posted_spark"
+    CROSS_POSTED_TABLE = f"{TARGET_DATASET}.cross_posted_spark"
     (
         df_cross_posted.write
         .format("bigquery")
@@ -147,7 +146,7 @@ if __name__ == "__main__":
         GROUP BY domain
     """)
 
-    DOMAIN_STATS_TABLE = f"{GCP_PROJECT}.{TARGET_DATASET}.domain_stats_spark"
+    DOMAIN_STATS_TABLE = f"{TARGET_DATASET}.domain_stats_spark"
     (
         df_domain_stats.write
         .format("bigquery")
