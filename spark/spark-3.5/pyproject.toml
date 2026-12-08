@@ -1,19 +1,19 @@
 [project]
 name = "datahub-pyspark-lineage"
 version = "2.0"
-description = "Batch processing with PySpark 3.5"
+description = "Batch processing with PySpark 3.5.8"
 readme = "README.md"
 requires-python = ">=3.11,<3.12"
 
 dependencies = [
-    "pyspark[connect]>=3.5,<3.6",
-    "pyarrow>=25.0,<26.0",
+    "pyspark[connect]==3.5.8",
+    "pyarrow>=25.0,<26.0",  # pyarrow 26+ requires NumPy 2, which PySpark 3.5 caps below 2 (numpy<2)
 ]
 
 [dependency-groups]
 dev = [
-    "ruff>=0.15",
-    "jupyterlab>=4.6",
+    "ruff>=0.17.6",
+    "jupyterlab>=4.6.7",
 ]
 
 [tool.ruff]

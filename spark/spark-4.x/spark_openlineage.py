@@ -1,3 +1,5 @@
+from os import getenv
+
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import col, count, lit, min, max, row_number
 from pyspark.sql.window import Window
@@ -6,23 +8,22 @@ from pyspark.sql.window import Window
 if __name__ == "__main__":
     spark = (
         SparkSession.builder
-        .appName("spark-3.5-acryl-datahub")
+        .appName("spark-4.0-acryl-datahub")
         .config("spark.extraListeners", "datahub.spark.DatahubSparkListener")
-        .config("spark.datahub.rest.server", "http://localhost:9090")
+        .config("spark.datahub.rest.server", getenv("DATAHUB_GMS_URL", "http://localhost:9090"))
         .config("spark.datahub.metadata.dataset.materialize", "true")
         .config("spark.datahub.capture_spark_plan", "true")
         .config("spark.datahub.stage_metadata_coalescing", "true")
         .getOrCreate()
     )
 
-    GCP_PROJECT = "iobruno-gcp-labs"
     STG_DATASET = "stg_hackernews_rss"
 
     # Read staging tables
     df_hot = (
         spark.read
         .format("bigquery")
-        .option("table", f"{GCP_PROJECT}.{STG_DATASET}.stg_hot_articles")
+        .option("table", f"{STG_DATASET}.stg_hot_articles")
         .option("viewsEnabled", "true")
         .option("materializationDataset", STG_DATASET)
         .load()
@@ -32,7 +33,7 @@ if __name__ == "__main__":
     df_newest = (
         spark.read
         .format("bigquery")
-        .option("table", f"{GCP_PROJECT}.{STG_DATASET}.stg_newest_articles")
+        .option("table", f"{STG_DATASET}.stg_newest_articles")
         .option("viewsEnabled", "true")
         .option("materializationDataset", STG_DATASET)
         .load()
@@ -47,7 +48,7 @@ if __name__ == "__main__":
 
     # Write to BigQuery
     TARGET_DATASET = "hackernews_rss"
-    TARGET_TABLE = f"{GCP_PROJECT}.{TARGET_DATASET}.articles_spark"
+    TARGET_TABLE = f"{TARGET_DATASET}.articles_spark"
 
     (
         df_articles.write
@@ -68,7 +69,7 @@ if __name__ == "__main__":
         .drop("row_num")
     )
 
-    DEDUPED_TABLE = f"{GCP_PROJECT}.{TARGET_DATASET}.articles_deduped_spark"
+    DEDUPED_TABLE = f"{TARGET_DATASET}.articles_deduped_spark"
     (
         df_deduped.write
         .format("bigquery")
@@ -90,7 +91,7 @@ if __name__ == "__main__":
         )
     )
 
-    TOP_POSTERS_TABLE = f"{GCP_PROJECT}.{TARGET_DATASET}.top_posters_spark"
+    TOP_POSTERS_TABLE = f"{TARGET_DATASET}.top_posters_spark"
     (
         df_top_posters.write
         .format("bigquery")
@@ -115,7 +116,7 @@ if __name__ == "__main__":
         )
     )
 
-    CROSS_POSTED_TABLE = f"{GCP_PROJECT}.{TARGET_DATASET}.cross_posted_spark"
+    CROSS_POSTED_TABLE = f"{TARGET_DATASET}.cross_posted_spark"
     (
         df_cross_posted.write
         .format("bigquery")
@@ -147,7 +148,7 @@ if __name__ == "__main__":
         GROUP BY domain
     """)
 
-    DOMAIN_STATS_TABLE = f"{GCP_PROJECT}.{TARGET_DATASET}.domain_stats_spark"
+    DOMAIN_STATS_TABLE = f"{TARGET_DATASET}.domain_stats_spark"
     (
         df_domain_stats.write
         .format("bigquery")

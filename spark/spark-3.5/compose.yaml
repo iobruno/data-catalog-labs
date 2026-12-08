@@ -16,7 +16,7 @@ x-spark-common:
 services:
   spark-master:
     <<: *spark-common
-    container_name: spark-master
+    container_name: spark3-master
     command: |
       /opt/spark/sbin/start-master.sh
       --properties-file /opt/spark/conf/spark-standalone.conf
@@ -28,7 +28,7 @@ services:
 
   spark-worker1:
     <<: *spark-common
-    container_name: spark-worker1
+    container_name: spark3-worker1
     command: > 
       /opt/spark/sbin/start-worker.sh 
       spark://spark-master:7077 
@@ -45,7 +45,7 @@ services:
 
   spark-worker2:
     <<: *spark-common
-    container_name: spark-worker2
+    container_name: spark3-worker2
     command: > 
       /opt/spark/sbin/start-worker.sh 
       spark://spark-master:7077 
@@ -62,12 +62,12 @@ services:
 
   spark-connect:
     <<: *spark-common
-    container_name: spark-connect
+    container_name: spark3-connect
     command: |
       /opt/spark/sbin/start-connect-server.sh
       --master spark://spark-master:7077
       --properties-file /opt/spark/conf/spark-standalone.conf
-      --packages org.apache.spark:spark-connect_2.12:3.5.7
+      --packages org.apache.spark:spark-connect_2.12:3.5.8
       --conf spark.jars.ivy=/tmp/.ivy2
     ports:
       - '15002:15002'
@@ -78,7 +78,7 @@ services:
 
   spark-history-server:
     <<: *spark-common
-    container_name: spark-history-server
+    container_name: spark3-history-server
     command: |
       /opt/spark/sbin/start-history-server.sh
       --properties-file /opt/spark/conf/spark-standalone.conf
