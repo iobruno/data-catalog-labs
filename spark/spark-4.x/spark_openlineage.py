@@ -6,7 +6,7 @@ from pyspark.sql.window import Window
 if __name__ == "__main__":
     spark = (
         SparkSession.builder
-        .appName("spark-4.2-acryl-datahub")
+        .appName("spark-4.0-acryl-datahub")
         .config("spark.extraListeners", "datahub.spark.DatahubSparkListener")
         .config("spark.datahub.rest.server", "http://localhost:9090")
         .config("spark.datahub.metadata.dataset.materialize", "true")

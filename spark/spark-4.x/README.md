@@ -1,7 +1,7 @@
 # Spark → DataHub OpenLineage
 
 ![Python](https://img.shields.io/badge/Python-3.12-4B8BBE.svg?style=flat&logo=python&logoColor=FFD43B&labelColor=306998)
-[![PySpark](https://img.shields.io/badge/PySpark-4.2.0-262A38?style=flat-square&logo=apachespark&logoColor=E36B22&labelColor=262A38)](https://spark.apache.org/docs/4.2.0/api/python/user_guide/index.html)
+[![PySpark](https://img.shields.io/badge/PySpark-4.0.0-262A38?style=flat-square&logo=apachespark&logoColor=E36B22&labelColor=262A38)](https://spark.apache.org/docs/4.0.0/api/python/user_guide/index.html)
 [![Scala](https://img.shields.io/badge/Scala-2.13-262A38?style=flat-square&logo=scala&logoColor=E03E3C&labelColor=262A38)](https://sdkman.io/)
 [![JDK](https://img.shields.io/badge/JDK-17-35667C?style=flat&logo=openjdk&logoColor=FFFFFF&labelColor=1D213B)](https://sdkman.io/)
 [![Acryl-Spark](https://img.shields.io/badge/acryl--spark--lineage-1.9.0.3-262A38?style=flat-square&logo=lineageos&logoColor=73A4BC&labelColor=262A38)](https://docs.datahub.com/docs/metadata-integration/java/acryl-spark-lineage)
@@ -13,8 +13,7 @@
 
 ## Databricks Runtime compatibility
 
-This setup (Spark 4.2.0, Scala 2.13, Java 17) matches the Spark version **Databricks Runtime 19** launched on
-(4.2.0), which now runs 4.3.0. Runtime 18 LTS and 19 use Java 21, while this setup uses the `java17` image.
+This setup (Spark 4.0.0, Scala 2.13, Java 17, Python 3.12) matches **Databricks Runtime 17.3 LTS**.
 
 | Databricks Runtime | Spark | Scala | Java | Python | End of support |
 |---|---|---|---|---|---|
@@ -71,7 +70,7 @@ spark-submit \
     --conf spark.eventLog.enabled=true \
     --conf spark.eventLog.dir=file://$(pwd)/logs/ \
     --packages io.acryl:acryl-spark-lineage_2.13:1.9.0.3 \
-    --jars https://storage.googleapis.com/spark-lib/bigquery/spark-4.2-bigquery-0.46.2.jar \
+    --jars https://storage.googleapis.com/spark-lib/bigquery/spark-4.0-bigquery-0.46.2.jar \
     spark_openlineage.py
 ```
 
