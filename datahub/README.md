@@ -8,6 +8,8 @@
 
 This is a reference implementation of DataHub's production topology (GMS, frontend, and separate MCE/MAE consumers) using Docker Compose.
 
+> **Docker Compose here is for local development only.** Cloud environments run on Kubernetes, deployed with the DataHub Helm charts.
+
 Helm Charts: https://github.com/acryldata/datahub-helm
 
 ![DataHub Architecture](../.assets/datahub-architecture.svg)
@@ -47,6 +49,18 @@ docker compose up -d
 **2.** Access [DataHub Web UI on http://localhost:9002](http://localhost:9002)
 
 ## DataHub Custom Recipe Ingestion
+
+### Endpoints: Local vs Kubernetes
+
+The recipes (`recipes/*.yml`) and `Dockerfile.*` are environment-agnostic: no host is hardcoded, and every endpoint is injected through env vars. The `host.docker.internal` values in the examples below apply **only to the local Docker Compose stack** (Kafka is `:9092` from the host and `:9093` from containers). On Kubernetes, point the same variables at in-cluster service DNS names instead:
+
+| Env var                           | Local (Docker Compose)                | Kubernetes                                                    |
+|-----------------------------------|---------------------------------------|---------------------------------------------------------------|
+| `DATAHUB_REST_SERVER`             | `http://host.docker.internal:9090`    | `http://<gms-svc>.<namespace>.svc.cluster.local:8080`         |
+| `DATAHUB_KAFKA_BOOTSTRAP_SERVERS` | `host.docker.internal:9092` (host) / `:9093` (container) | `<kafka-svc>.<namespace>.svc.cluster.local:9092` |
+| `DATAHUB_SCHEMA_REGISTRY_URL`     | `http://host.docker.internal:8081`    | `http://<schema-registry-svc>.<namespace>.svc.cluster.local:8081` |
+
+The `<...>` placeholders depend on the Helm release name and namespace.
 
 ### Stateful Ingestion with datahub-kafka Sink
 
