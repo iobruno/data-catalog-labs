@@ -26,6 +26,10 @@ This setup (Spark 3.5.8, Scala 2.12, Java 17) is closest to **Databricks Runtime
 
 Source: [Databricks Runtime release notes](https://docs.databricks.com/aws/en/release-notes/runtime/) (as of Dec 2026).
 
+> [!NOTE]
+> The `apache/spark` image ships Python 3.10 (Ubuntu 22.04), while the local driver is pinned to Python 3.11.
+> The job here only uses DataFrame APIs, but Python UDFs or RDD operations would fail with a version mismatch.
+
 
 ## Getting Started
 

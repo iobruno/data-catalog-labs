@@ -13,7 +13,7 @@
 
 ## Databricks Runtime compatibility
 
-This setup (Spark 4.0.0, Scala 2.13, Java 17, Python 3.12) matches **Databricks Runtime 17.3 LTS**.
+This setup (Spark 4.0.0, Scala 2.13, Java 17, driver Python 3.12) matches **Databricks Runtime 17.3 LTS**.
 
 | Databricks Runtime | Spark | Scala | Java | Python | End of support |
 |---|---|---|---|---|---|
@@ -25,6 +25,10 @@ This setup (Spark 4.0.0, Scala 2.13, Java 17, Python 3.12) matches **Databricks 
 | 14.3 LTS | 3.5.0 | 2.12 | 8 | 3.10 | Feb 1, 2027 |
 
 Source: [Databricks Runtime release notes](https://docs.databricks.com/aws/en/release-notes/runtime/) (as of Dec 2026).
+
+> [!NOTE]
+> The `apache/spark` image ships Python 3.10 (Ubuntu 22.04), while the local driver is pinned to Python 3.12.
+> The job here only uses DataFrame APIs, but Python UDFs or RDD operations would fail with a version mismatch.
 
 
 ## Getting Started
