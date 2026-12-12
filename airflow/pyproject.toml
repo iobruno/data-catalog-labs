@@ -1,6 +1,6 @@
 [project]
 name = "airflow-data-catalog"
-version = "1.0"
+version = "2.11.1"
 description = "Workflow orchestration with Airflow"
 readme = "README.md"
 requires-python = ">=3.11,<3.12"
@@ -10,24 +10,28 @@ dependencies = [
     "sqlalchemy>=1.4,<2.0",                                 # Airflow doesn't yet support SQLAlchemy 2.x
     "psycopg2-binary>=2.9,<3.0",                            # psycopg3 is only supported by SQLAlchemy 2.0+
 
-    "apache-airflow-providers-airbyte>=5.5,<5.6",           # Airbyte operator
-    "apache-airflow-providers-docker>=4.5,<4.6",            # Docker operator for running containers (dbt-core)
-    "apache-airflow-providers-google>=22.2,<22.3",          # SFTPToGCSOperator + GCS hooks
-    "apache-airflow-providers-sftp>=5.8,<5.9",              # SFTP hook (required by SFTPToGCSOperator)
+    "apache-airflow-providers-airbyte>=6.2,<6.3",           # Airbyte operator
+    "apache-airflow-providers-docker>=4.6,<4.7",            # Docker operator for running containers (dbt-core)
+    "apache-airflow-providers-google>=23.1,<23.2",          # SFTPToGCSOperator + GCS hooks
+    "apache-airflow-providers-sftp>=7.0,<7.1",              # SFTP hook (required by SFTPToGCSOperator)
     "acryl-datahub-airflow-plugin[airflow2]>=1.5,<=1.6.0",  # DataHub plugin for Airflow (<=1.6.0 is last one to support Airflow 2.x)
 ]
 
 [project.optional-dependencies]
 celery = [
-    "apache-airflow-providers-celery>=3.22,<3.23",          # required for CeleryExecutor
-    "apache-airflow-providers-redis>=4.5,<4.6",             # required for CeleryExecutor
+    "apache-airflow-providers-celery>=4.0,<4.1",            # required for CeleryExecutor
+    "apache-airflow-providers-redis>=4.7,<4.8",             # required for CeleryExecutor
 ]
 
 [dependency-groups]
 dev = [
-    "ruff>=0.15",
-    "jupyterlab>=4.6",
+    "ruff>=0.17.7",
 ]
+
+[tool.uv]
+# acryl-datahub 1.6.0 (last Airflow 2.x plugin) pins sqlglot[c]==30.8.0, whose sqlglotc ships no wheels
+# and fails to build from source. 30.11.0 is the first sqlglotc release with prebuilt wheels.
+override-dependencies = ["sqlglot[c]==30.11.0"]
 
 [tool.setuptools.packages.find]
 exclude = ["config", "dags", "logs", "plugins"]
